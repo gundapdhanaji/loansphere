@@ -1,0 +1,99 @@
+<div class="heading">
+  <div>
+    <h1>My bank accounts</h1>
+    <p class="mb-0 text-secondary">Manage accounts used for your simulated ACH payments.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="secondary" (click)="refresh()" [disabled]="busy()">Refresh</button>
+    <button type="button" (click)="openForm()" [disabled]="busy() || !loaded() || formOpen()">Add bank account</button>
+  </div>
+</div>
+<div class="alert alert-warning" role="note">
+  Local simulation only. Use fictional bank details. Adding an account does not authorize automatic payments or verify account ownership.
+</div>
+@if (success()) { <div class="alert alert-success" role="status">{{ success() }}</div> }
+@if (error()) { <div class="alert alert-danger" role="alert">{{ error() }}</div> }
+@if (busy()) { <p role="status" class="text-secondary">Working…</p> }
+
+@if (formOpen()) {
+  <section class="panel">
+    <h2>Add bank account</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
+      <fieldset [disabled]="busy()">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="bank-name">Bank name *</label>
+            <input id="bank-name" class="form-control" formControlName="bankName" maxlength="100" [class.is-invalid]="invalid('bankName')" />
+            @if (invalid('bankName')) { <div class="invalid-feedback">Enter a bank name (maximum 100 characters).</div> }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="holder-name">Account holder name *</label>
+            <input id="holder-name" class="form-control" formControlName="accountHolderName" maxlength="150" [class.is-invalid]="invalid('accountHolderName')" />
+            @if (invalid('accountHolderName')) { <div class="invalid-feedback">Enter the account holder name (maximum 150 characters).</div> }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="routing-number">Routing number *</label>
+            <input id="routing-number" class="form-control" type="text" inputmode="numeric" formControlName="routingNumber" maxlength="9" [class.is-invalid]="invalid('routingNumber')" />
+            <div class="form-text">Exactly 9 digits; include any leading zero.</div>
+            @if (invalid('routingNumber')) { <div class="invalid-feedback">Enter a 9-digit routing number.</div> }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="account-type">Account type *</label>
+            <select id="account-type" class="form-select" formControlName="accountType">
+              <option value="CHECKING">Checking</option>
+              <option value="SAVINGS">Savings</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="account-number">Account number *</label>
+            <input id="account-number" class="form-control" type="password" autocomplete="new-password" inputmode="numeric" maxlength="17" formControlName="accountNumber" [class.is-invalid]="invalid('accountNumber')" />
+            <div class="form-text">4 to 17 digits; include any leading zero.</div>
+            @if (invalid('accountNumber')) { <div class="invalid-feedback">Enter 4 to 17 digits.</div> }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="confirm-account-number">Confirm account number *</label>
+            <input id="confirm-account-number" class="form-control" type="password" autocomplete="new-password" inputmode="numeric" maxlength="17" formControlName="confirmAccountNumber" [class.is-invalid]="invalid('confirmAccountNumber') || (form.controls.confirmAccountNumber.touched && form.hasError('accountMismatch'))" />
+            @if (invalid('confirmAccountNumber')) { <div class="invalid-feedback">Enter 4 to 17 digits.</div> }
+            @else if (form.controls.confirmAccountNumber.touched && form.hasError('accountMismatch')) { <div class="invalid-feedback">The account numbers must match.</div> }
+          </div>
+        </div>
+        <div class="actions mt-4">
+          <button type="submit" [disabled]="!loaded()">Save bank account</button>
+          <button type="button" class="secondary" (click)="cancelForm()">Cancel</button>
+        </div>
+      </fieldset>
+    </form>
+  </section>
+}
+
+@if (removal(); as account) {
+  <section class="panel" aria-labelledby="remove-title">
+    <h2 id="remove-title">Remove bank account?</h2>
+    <p>{{ account.bankName }} · {{ account.accountNumberMasked }} will no longer be selectable for new payments. Existing payment history is retained.</p>
+    <div class="actions">
+      <button type="button" class="danger-button" (click)="remove()" [disabled]="busy()">Confirm removal</button>
+      <button type="button" class="secondary" (click)="cancelRemoval()" [disabled]="busy()">Cancel</button>
+    </div>
+  </section>
+}
+
+<section class="panel">
+  <h2>Saved accounts</h2>
+  @if (!loaded()) {
+    <p class="text-secondary">{{ busy() ? 'Loading your accounts…' : 'Account list unavailable. Select Refresh to try again.' }}</p>
+  } @else if (accounts().length === 0) {
+    <p>No bank accounts have been added yet.</p>
+  } @else {
+    <div class="bank-grid">
+      @for (account of accounts(); track account.id) {
+        <article class="bank-card">
+          <h3>{{ account.bankName }}</h3>
+          <p>{{ account.accountHolderName }}</p>
+          <p class="masked-number">{{ account.accountNumberMasked }}</p>
+          <p class="text-secondary">{{ account.accountType === 'CHECKING' ? 'Checking' : 'Savings' }}</p>
+          <button type="button" class="secondary remove-button" (click)="askRemove(account)" [disabled]="busy() || !!removal()">Remove account</button>
+        </article>
+      }
+    </div>
+  }
+</section>

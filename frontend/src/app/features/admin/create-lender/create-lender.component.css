@@ -1,0 +1,10 @@
+:host { display: block; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.form-label {
+  display: block;
+}
+
+.form-label span {
+  display: inline !important;
+  margin-left: 4px;
+}

@@ -1,0 +1,162 @@
+<main class="access">
+  <div class="frame">
+    <div class="illustration">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M4 18 20 5l16 13v16H4z" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round"/>
+          <path d="m13 21 5 5 10-11" fill="none" stroke="#62e2cd" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        Loan Servicing
+      </div>
+    </div>
+
+    <section class="content" [class.reset]="recovery && pendingEmail()" aria-labelledby="screen-title">
+      <ol class="steps" [attr.aria-label]="recovery ? 'Password reset progress' : 'Sign-in progress'">
+        <li [attr.aria-current]="pendingEmail() ? null : 'step'" [class.done]="pendingEmail()">
+          <span>
+            @if (pendingEmail()) {
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-9"/></svg>
+            } @else { 1 }
+          </span>
+          {{ recovery ? 'Email' : 'Sign in' }}
+        </li>
+        <li [attr.aria-current]="pendingEmail() ? 'step' : null">
+          <span>2</span>{{ recovery ? 'New password' : 'Verify email' }}
+        </li>
+      </ol>
+
+      @if (!pendingEmail()) {
+        @if (recovery) {
+          <h1 id="screen-title">Forgot password?</h1>
+          <p class="intro">Enter the email you use to sign in. We’ll send a six-digit reset code if your account is active.</p>
+        } @else {
+          <h1 id="screen-title">Welcome back</h1>
+          @if (passwordChanged()) {
+            <p class="success" role="status">Password updated. Sign in with your new password.</p>
+          } @else {
+            <p class="intro">Enter your email and password. We’ll send a six-digit code to your inbox.</p>
+          }
+        }
+        <form #loginForm="ngForm" (ngSubmit)="loginForm.valid && requestCode()" [attr.aria-busy]="busy()">
+          <label for="email">Email address</label>
+          <div class="control">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 6.5L21 6"/>
+            </svg>
+            <input id="email" #emailField name="email" type="email" email required autocomplete="username" autocapitalize="none"
+                   placeholder="you@example.com" [(ngModel)]="email" [readOnly]="busy()" (input)="error.set('')">
+          </div>
+
+          @if (!recovery) {
+            <label for="password">Password</label>
+            <div class="control">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14.5v2"/>
+              </svg>
+              <input id="password" #passwordField name="password" [type]="showPassword() ? 'text' : 'password'"
+                     required autocomplete="current-password" placeholder="Enter your password"
+                     [(ngModel)]="password" [readOnly]="busy()" (input)="error.set('')">
+              <button type="button" class="eye" (click)="showPassword.set(!showPassword())"
+                      [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  @if (showPassword()) { <path d="M3 3l18 18"/> }
+                </svg>
+              </button>
+            </div>
+          }
+          @if (error()) { <p class="alert-text" role="alert">{{ error() }}</p> }
+          <button class="primary" type="submit" [disabled]="busy() || loginForm.invalid">
+            {{ busy() ? 'Sending code…' : recovery ? 'Send reset code' : 'Sign in' }}
+            @if (!busy()) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg> }
+          </button>
+        </form>
+        @if (!recovery) {
+          <a class="forgot" [routerLink]="busy() ? null : '/forgot-password'" [info]="{ email: email.trim() }"
+             [attr.aria-disabled]="busy()">Forgot password?</a>
+        }
+      } @else {
+        <h1 id="screen-title">{{ recovery ? 'Reset password' : 'Check your email' }}</h1>
+        <p class="intro" id="sent" aria-live="polite">
+          @if (recovery) {
+            If this account is active, we sent a reset code to
+          } @else {
+            Enter the 6-digit code we sent to
+          }
+          <strong>{{ pendingEmail() }}</strong>
+        </p>
+        <form (ngSubmit)="verify()" [attr.aria-busy]="busy()">
+          <fieldset [disabled]="busy()" aria-describedby="sent">
+            <legend>{{ recovery ? 'Reset code' : 'Verification code' }}</legend>
+            <div class="code">
+              @for (digit of digits(); track $index; let i = $index) {
+                <input #box type="text" inputmode="numeric" pattern="[0-9]" [value]="digit"
+                       [attr.maxlength]="i === 0 ? 6 : 1" [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"
+                       [attr.aria-label]="'Digit ' + (i+1) + ' of 6'" [class.filled]="digit !== ''"
+                       (focus)="box.select()" (click)="box.select()"
+                       (input)="onInput(i, box)" (paste)="onPaste(i, $event)" (keydown)="onKey(i, $event)">
+              }
+            </div>
+          </fieldset>
+          <div class="code-hint">
+            @if (seconds() > 0) {
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              Code expires in {{ countdown() }}
+            } @else {
+              <span role="status">{{ recovery ? 'Code expired. Request a new code.' : 'Sign in again to get a new code.' }}</span>
+            }
+          </div>
+          @if (recovery) {
+            <label for="new-password">New password</label>
+            <input id="new-password" name="newPassword" [type]="showPassword() ? 'text' : 'password'"
+                   autocomplete="new-password" required minlength="8" aria-describedby="password-hint"
+                   [readOnly]="busy()" [(ngModel)]="newPassword" (input)="error.set('')">
+            <p class="hint" id="password-hint" [class.invalid]="newPassword && !validPassword">
+              @if (newPassword.length >= 8 && !newPassword.trim()) {
+                Use more than just spaces.
+              } @else if (newPassword.length >= 8 && !validPassword) {
+                Shorten your password to fit the 72-byte limit.
+              } @else { Use 8–72 characters. }
+            </p>
+            <label for="confirm-password">Confirm new password</label>
+            <input id="confirm-password" name="confirmation" [type]="showPassword() ? 'text' : 'password'"
+                   required autocomplete="new-password" [readOnly]="busy()" [(ngModel)]="confirmation"
+                   (input)="error.set('')" aria-describedby="match-hint">
+            <p id="match-hint" class="hint invalid" aria-live="polite">@if (confirmation && confirmation !== newPassword) {
+              The passwords don’t match.
+            }</p>
+            <label class="reveal">
+              <input type="checkbox" [checked]="showPassword()" (change)="showPassword.set(!showPassword())">
+              Show passwords
+            </label>
+          }
+          @if (error()) { <p class="alert-text" role="alert">{{ error() }}</p> }
+          <button class="primary" type="submit" [disabled]="!readyToVerify">
+            @if (recovery) {
+              {{ busy() ? 'Updating password…' : 'Reset password' }}
+            } @else {
+              {{ busy() ? 'Verifying…' : 'Verify & sign in' }}
+            }
+            @if (!busy()) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg> }
+          </button>
+          @if (recovery) {
+            <button type="button" class="back" (click)="back()" [disabled]="busy()">Request a new code</button>
+          } @else {
+            <button type="button" class="back" (click)="back()" [disabled]="busy()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>
+              Back to sign in
+            </button>
+          }
+        </form>
+      }
+      @if (recovery) {
+        <a class="back" [routerLink]="busy() ? null : '/login'" [info]="{ email: email.trim() }"
+           [replaceUrl]="true" [attr.aria-disabled]="busy()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg>
+          Back to sign in
+        </a>
+      }
+    </section>
+  </div>
+</main>

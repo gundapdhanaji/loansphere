@@ -1,0 +1,412 @@
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ==============================
+   APPLICATION HEADER
+   ============================== */
+
+header {
+  flex: 0 0 auto;
+  min-height: 64px;
+  padding: 10px 20px;
+  gap: 16px;
+  background: #163651;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-logo {
+  display: block;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background:
+    url('./loan-servicing-logo.png')
+    center / contain no-repeat;
+}
+
+.role-label {
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #31536d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* ==============================
+   APPLICATION LAYOUT
+   ============================== */
+
+.layout {
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+
+  grid-template-columns:
+    var(--sidebar-width, 235px)
+    6px
+    minmax(0, 1fr);
+
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* ==============================
+   SIDEBAR
+   ============================== */
+
+aside.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 12px 10px;
+  background: #203e57;
+
+  /* Scroll only when absolutely necessary */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.sidebar-heading {
+  padding: 6px 10px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: #9fb7ca;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* ==============================
+   MAIN NAVIGATION ITEMS
+   ============================== */
+
+.sidebar .nav-link,
+.sidebar .nav-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  margin: 0;
+
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #e3edf5;
+
+  text-decoration: none;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-group:hover {
+  background: #2c506b;
+  color: white;
+}
+
+.sidebar .nav-link.active,
+.sidebar .nav-group.group-active {
+  background: #3a6584;
+  color: white;
+  font-weight: 600;
+}
+
+.sidebar .nav-group.expanded {
+  background: #2c506b;
+}
+
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  flex: 0 0 20px;
+  font-size: 18px;
+  color: #c6deef;
+}
+
+.nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   DROPDOWN ARROW
+   ============================== */
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 150ms ease;
+  margin-right: 3px;
+}
+
+.chevron.rotated {
+  transform: rotate(45deg);
+}
+
+/* ==============================
+   CHILD MENU
+   ============================== */
+
+.submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  margin: 2px 0 4px 19px;
+  padding: 2px 0 2px 8px;
+
+  border-left: 1px solid #54748d;
+}
+
+.submenu[hidden] {
+  display: none;
+}
+
+.sidebar .submenu-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  min-height: 31px;
+  padding: 6px 8px;
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 1.4;
+  color: #d4e3ef;
+  text-decoration: none;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+
+.sidebar .submenu-link:hover {
+  background: #2c506b;
+  color: white;
+}
+
+.sidebar .submenu-link.active {
+  background: #3a6584;
+  color: white;
+  font-weight: 600;
+}
+
+.submenu-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: #8caac0;
+}
+
+/* ==============================
+   SIDEBAR FOOTER
+   ============================== */
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: auto;
+  padding: 12px 6px 4px;
+
+  font-size: 10px;
+  color: #9fb7ca;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #8caac0;
+}
+
+/* ==============================
+   SIDEBAR RESIZE HANDLE
+   ============================== */
+
+.resize-handle {
+  position: relative;
+  background: #203e57;
+  cursor: col-resize;
+  touch-action: none;
+  outline-offset: -2px;
+}
+
+.resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 2px;
+  background: #6d8da4;
+  border-radius: 3px;
+  opacity: .45;
+}
+
+.resize-handle:hover::after,
+.resize-handle:focus-visible::after,
+.resizing .resize-handle::after {
+  background: #36d6bd;
+  opacity: 1;
+}
+
+.resize-handle:focus-visible {
+  outline: 2px solid #f2ca76;
+}
+
+.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* ==============================
+   MAIN CONTENT
+   ============================== */
+
+main {
+  min-width: 0;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #eef2f6;
+}
+
+/* Compact layout for shorter screens */
+
+@media (max-height: 700px) and (min-width: 761px) {
+  aside.sidebar {
+    padding: 8px;
+  }
+
+  .sidebar-heading {
+    padding: 4px 8px 6px;
+  }
+
+  .sidebar .nav-link,
+  .sidebar .nav-group {
+    min-height: 33px;
+    padding: 6px 8px;
+  }
+
+  .sidebar .submenu-link {
+    min-height: 27px;
+    padding: 4px 8px;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+}
+
+/* ==============================
+   MOBILE RESPONSIVE DESIGN
+   ============================== */
+
+@media (max-width: 760px) {
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  header {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .role-label {
+    display: none;
+  }
+
+  .account-email {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  aside.sidebar {
+    display: none;
+    max-height: 55dvh;
+  }
+
+  .mobile-open aside.sidebar {
+    display: flex;
+    grid-row: 1;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
+  .resize-handle {
+    display: none;
+  }
+
+  main {
+    grid-row: 2;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+
+  .brand strong {
+    font-size: 17px;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .account-email {
+    flex-basis: 100%;
+    order: 1;
+  }
+}

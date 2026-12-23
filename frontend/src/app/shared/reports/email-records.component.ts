@@ -1,0 +1,8 @@
+import { Component, inject, signal, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApiClientService } from '../../core/services/api-client.service';
+import { errorText } from '../../core/utils/error-text';
+import { ReportViewComponent } from './report-view.component';
+type Page={content:unknown[];first:boolean;last:boolean;number:number;totalElements:number};
+@Component({selector:'app-email-records',imports:[ReportViewComponent],template:`<h1>Email records</h1><section class="panel"><p>SMTP SENT means accepted by the mail server, not confirmed recipient delivery. SIMULATED means no email was sent.</p><button (click)="load(page()?.number||0)" [disabled]="busy()">Refresh</button>@if(error()){<p class="error">{{error()}}</p>}@if(page();as p){<p>{{p.totalElements}} records · Page {{p.number+1}}</p><app-report-view [value]="p.content"/><button (click)="load(p.number-1)" [disabled]="p.first||busy()">Previous</button> <button (click)="load(p.number+1)" [disabled]="p.last||busy()">Next</button>}</section>`})
+export class EmailRecordsComponent {private readonly api=inject(ApiClientService);private readonly destroy=inject(DestroyRef);readonly page=signal<Page|null>(null);readonly error=signal('');readonly busy=signal(false);constructor(){this.load(0);}load(page:number){if(this.busy())return;this.busy.set(true);this.error.set('');this.api.http.get<Page>(this.api.url(`/reports/email-records?page=${page}&size=25`)).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:p=>{this.page.set(p);this.busy.set(false);},error:e=>{this.error.set(errorText(e));this.busy.set(false);}});}}

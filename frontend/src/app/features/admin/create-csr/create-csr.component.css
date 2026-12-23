@@ -1,0 +1,5 @@
+.csr-card { max-width: 540px; padding: 24px; border: 1px solid #cbd5e1; border-radius: 8px; }
+form { display: grid; gap: 10px; }
+label { font-weight: 600; }
+input { width: 100%; box-sizing: border-box; }
+button { justify-self: start; margin-top: 8px; }

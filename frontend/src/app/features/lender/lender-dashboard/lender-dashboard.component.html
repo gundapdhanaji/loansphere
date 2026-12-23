@@ -1,0 +1,19 @@
+<h1>Lender dashboard</h1>
+<app-portfolio-summary />
+<section class="panel">
+  <h2>Lender workspace</h2>
+  <p>
+    Monitor the loans you funded and the lender payout records. Portfolio
+    principal is the total balance of accessible loans, not your fractional
+    investment balance.
+  </p>
+  @if (!store.error() && !store.busy()) {
+    <div class="cards">
+      <div class="panel">
+        <small>Paid lender distributions (net)</small>
+        <h2>{{ store.lenderPaid() | currency: "USD" }}</h2>
+      </div>
+    </div>
+  }
+  <a class="button" routerLink="../lender-payouts">View lender payouts</a>
+</section>

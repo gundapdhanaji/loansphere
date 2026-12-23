@@ -1,0 +1,5 @@
+<h1>Loan submissions</h1><section class="panel">
+@for (s of store.submissions(); track s.id) {
+  <article class="submission"><strong>Submission #{{s.id}} · Broker {{s.brokerId}} · {{s.status}}</strong><p>Boarded loan: {{s.loanId||'—'}} {{s.reviewNote||''}}</p><details><summary>Submitted terms</summary><pre>{{s.request|json}}</pre></details></article>
+} @empty { <p>No submissions.</p> }
+</section>

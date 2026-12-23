@@ -1,0 +1,72 @@
+# Java and Maven
+target/
+*.class
+*.war
+*.ear
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# Angular and Node
+node_modules/
+dist/
+.angular/
+coverage/
+npm-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local Spring Boot configuration
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secrets.yml
+application-secrets.properties
+
+# Certificates and security
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Logs
+logs/
+*.log
+
+# Database backups
+*.dump
+*.backup
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+
+# Additional Maven generated directory
+${project.build.directory}/
+
+# Additional local configuration
+application-secrets.yaml
+application-dev-local.yml
+application-dev-local.properties

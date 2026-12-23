@@ -1,0 +1,226 @@
+
+<!-- Common Application Header -->
+<header>
+
+  <div class="brand">
+    <span class="brand-logo" aria-hidden="true"></span>
+    <strong>Loan Servicing</strong>
+  </div>
+
+  <button
+    type="button"
+    class="menu-toggle"
+    aria-controls="role-navigation"
+    [attr.aria-expanded]="mobileMenuOpen()"
+    (click)="mobileMenuOpen.set(!mobileMenuOpen())"
+  >
+    {{ mobileMenuOpen() ? "Close menu" : "Menu" }}
+  </button>
+
+  <span class="role-label">
+    {{ role }}
+  </span>
+
+  <span class="spacer"></span>
+
+  <span class="account-email">
+    {{ session.session()?.email }}
+  </span>
+
+  <button
+    [disabled]="action.busy()"
+    (click)="logout()"
+  >
+    Sign out
+  </button>
+
+</header>
+
+<!-- Application Layout -->
+<div
+  class="layout"
+  [style.--sidebar-width]="sidebarWidth() + 'px'"
+  [class.resizing]="resizing()"
+  [class.mobile-open]="mobileMenuOpen()"
+>
+
+  <!-- Role-Based Sidebar -->
+  <!-- Role-Based Sidebar -->
+<aside
+  id="role-navigation"
+  aria-label="Role navigation"
+  class="sidebar"
+>
+  <div class="sidebar-heading">
+    WORKSPACE
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Main menu">
+
+    @for (item of nav; track item.label) {
+
+      @if (isGroup(item)) {
+
+        <!-- Parent dropdown -->
+        <button
+          type="button"
+          class="nav-group"
+          [class.group-active]="isGroupActive(item)"
+          [class.expanded]="expandedGroup() === item.label"
+          [attr.aria-expanded]="expandedGroup() === item.label"
+          [attr.aria-controls]="'submenu-' + item.icon"
+          (click)="toggleGroup(item.label)"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            {{ getMenuIcon(item.icon) }}
+          </span>
+
+          <span class="nav-label">
+            {{ item.label }}
+          </span>
+
+          <span
+            class="chevron"
+            [class.rotated]="expandedGroup() === item.label"
+            aria-hidden="true"
+          ></span>
+        </button>
+
+        <!-- Child dropdown menu -->
+        <div
+          class="submenu"
+          [id]="'submenu-' + item.icon"
+          [hidden]="expandedGroup() !== item.label"
+        >
+          @for (child of item.children; track child.path) {
+
+            <a
+              class="submenu-link"
+              [routerLink]="[prefix, child.path]"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="onNavigate()"
+            >
+              <span class="submenu-dot" aria-hidden="true"></span>
+
+              <span>
+                {{ child.label }}
+              </span>
+            </a>
+
+          }
+        </div>
+
+      } @else {
+
+        <!-- Normal navigation link -->
+        <a
+          class="nav-link"
+          [routerLink]="[prefix, item.path]"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{
+            exact: item.path !== 'loans'
+          }"
+          (click)="onNavigate()"
+        >
+          <span class="nav-icon" aria-hidden="true">
+            {{ getMenuIcon(item.path) }}
+          </span>
+
+          <span class="nav-label">
+            {{ item.label }}
+          </span>
+        </a>
+
+      }
+
+    }
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="status-dot"></span>
+    Loan Servicing System
+  </div>
+
+</aside>
+
+  <!-- Sidebar Resize Handle -->
+  <div
+    class="resize-handle"
+    role="separator"
+    tabindex="0"
+    aria-label="Resize navigation sidebar"
+    aria-orientation="vertical"
+    aria-controls="role-navigation"
+    [attr.aria-valuemin]="minSidebarWidth"
+    [attr.aria-valuemax]="maxSidebarWidth"
+    [attr.aria-valuenow]="sidebarWidth()"
+    [attr.aria-valuetext]="sidebarWidth() + ' pixels'"
+    title="Drag to resize · Double-click to reset · Arrow keys to adjust"
+    (pointerdown)="startResize($event)"
+    (pointermove)="moveResize($event)"
+    (pointerup)="endResize($event)"
+    (pointercancel)="endResize($event)"
+    (lostpointercapture)="endResize($event)"
+    (keydown)="resizeWithKeyboard($event)"
+    (dblclick)="resetSidebarWidth()"
+  ></div>
+
+  <!-- Main Content Area -->
+  <main>
+
+    <!-- Show only on Dashboard -->
+    @if (isDashboard()) {
+
+      <div class="heading">
+
+        <small>PORTFOLIO WORKSPACE</small>
+
+        <button
+          class="secondary"
+          [disabled]="action.busy() || store.busy()"
+          (click)="reload()"
+        >
+          Refresh portfolio
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Common Loading Indicator -->
+    @if (store.busy() || action.busy()) {
+
+      <p role="status">
+        Loading…
+      </p>
+
+    }
+
+    <!-- Common Error Message -->
+    @if (store.error() || action.error()) {
+
+      <p class="error" role="alert">
+        {{ action.error() || store.error() }}
+      </p>
+
+    }
+
+    <!-- Common Success Message -->
+    @if (action.notice()) {
+
+      <p class="notice" role="status">
+        {{ action.notice() }}
+      </p>
+
+    }
+
+    <!-- Dynamic Page Content -->
+    <router-outlet />
+
+  </main>
+
+</div>

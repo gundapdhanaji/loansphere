@@ -1,0 +1,24 @@
+<h1>Broker dashboard</h1>
+<app-portfolio-summary />
+<section class="panel">
+  <h2>Broker workspace</h2>
+  <p>
+    Track your originated loan portfolio, submit loans for Admin review and
+    monitor contractual earnings.
+  </p>
+  @if (!store.error() && !store.busy()) {
+    <div class="cards">
+      <div class="panel">
+        <small>Paid broker distributions (net)</small>
+        <h2>{{ store.brokerPaid() | currency: "USD" }}</h2>
+      </div>
+      <div class="panel">
+        <small>Pending submissions</small>
+        <h2>{{ store.pendingSubmissions() }}</h2>
+      </div>
+    </div>
+  }
+  <a class="button" routerLink="../submit-loan">Submit loan</a>
+  <a class="button secondary" routerLink="../submissions">Track submissions</a>
+  <a class="button secondary" routerLink="../broker-payouts">View payouts</a>
+</section>

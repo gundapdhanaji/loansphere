@@ -1,0 +1,819 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-11">
+      <section class="card shadow border-0 rounded-3">
+        <div class="card-header bg-secondary text-white p-3">
+          <h4 class="mb-1">Submit loan</h4>
+          <p class="mb-0 small">Submit an originated loan for Admin review.</p>
+        </div>
+        <div class="card-body p-4">
+        
+          @if (optionsLoading()) {
+            <p role="status">Loading borrowers and lenders…</p>
+          }
+          @if (optionsError()) {
+            <p class="error" role="alert">{{ optionsError() }}</p>
+          }
+          @if (optionsReady() && (!borrowers().length || !lenders().length)) {
+            <p role="status">
+              Admin must create at least one borrower and lender before you can
+              submit a loan.
+            </p>
+          }
+          <form (ngSubmit)="submit()" #submissionForm="ngForm" novalidate>
+            <h5 class="mb-3">Loan information</h5>
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-borrowerId"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Borrower name
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <select
+                  id="loan-borrowerId"
+                  class="form-select"
+                  name="borrowerId"
+                  [(ngModel)]="submission.borrowerId"
+                  required
+                  [disabled]="!optionsReady() || action.busy()"
+                >
+                  <option [ngValue]="null" disabled>Select borrower</option>
+                  @for (b of borrowers(); track b.id) {
+                    <option [ngValue]="b.id">
+                      {{ b.name }} (ID: {{ b.id }})
+                    </option>
+                  }
+                </select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-originalBalance"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Original balance ($)
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-originalBalance"
+                  class="form-control"
+                  type="number"
+                  min="1000"
+                  step="0.01"
+                  name="originalBalance"
+                  [(ngModel)]="submission.originalBalance"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-noteRate"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Note rate (%)
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-noteRate"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  name="noteRate"
+                  [(ngModel)]="submission.noteRate"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-termMonths"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Term (months)
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-termMonths"
+                  class="form-control"
+                  type="number"
+                  min="1"
+                  name="termMonths"
+                  [(ngModel)]="submission.termMonths"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-monthlyPiPayment"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Monthly P&amp;I (0 = calculate)</label
+                >
+                <input
+                  id="loan-monthlyPiPayment"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  name="monthlyPiPayment"
+                  [(ngModel)]="submission.monthlyPiPayment"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-closingDate"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Closing date
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-closingDate"
+                  class="form-control"
+                  type="date"
+                  name="closingDate"
+                  [(ngModel)]="submission.closingDate"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-firstPaymentDate"
+                  class="form-label fw-semibold d-block mb-2"
+                  >First payment date
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-firstPaymentDate"
+                  class="form-control"
+                  type="date"
+                  name="firstPaymentDate"
+                  [(ngModel)]="submission.firstPaymentDate"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-graceDays"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Grace days</label
+                >
+                <input
+                  id="loan-graceDays"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  name="graceDays"
+                  [(ngModel)]="submission.graceDays"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-lateChargePercent"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Late charge % of P&amp;I</label
+                >
+                <input
+                  id="loan-lateChargePercent"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  name="lateChargePercent"
+                  [(ngModel)]="submission.lateChargePercent"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-lateChargeMinimum"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Minimum late charge ($)</label
+                >
+                <input
+                  id="loan-lateChargeMinimum"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  name="lateChargeMinimum"
+                  [(ngModel)]="submission.lateChargeMinimum"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-reservePayment"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Reserve payment ($)</label
+                >
+                <input
+                  id="loan-reservePayment"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  name="reservePayment"
+                  [(ngModel)]="submission.reservePayment"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-impoundPayment"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Impound payment ($)</label
+                >
+                <input
+                  id="loan-impoundPayment"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  name="impoundPayment"
+                  [(ngModel)]="submission.impoundPayment"
+                />
+              </div>
+            </div>
+            <hr class="my-4" />
+            <h5 class="mb-3">Mortgage and collateral</h5>
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-category"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Category</label
+                >
+                <select
+                  id="loan-category"
+                  class="form-select"
+                  name="category"
+                  [(ngModel)]="category"
+                >
+                  <option>RESIDENTIAL</option>
+                  <option>COMMERCIAL</option>
+                  <option>CONSTRUCTION</option>
+                  <option>LAND</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-purpose"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Purpose</label
+                >
+                <select
+                  id="loan-purpose"
+                  class="form-select"
+                  name="purpose"
+                  [(ngModel)]="purpose"
+                >
+                  <option>PURCHASE</option>
+                  <option>REFINANCE</option>
+                  <option>CONSTRUCTION</option>
+                  <option>CASH_OUT</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-lienPriority"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Lien priority
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-lienPriority"
+                  class="form-control"
+                  name="lienPriority"
+                  type="number"
+                  min="1"
+                  [(ngModel)]="lienPriority"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-street"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Street <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-street"
+                  class="form-control"
+                  name="street"
+                  type="text"
+                  [(ngModel)]="property.street"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-city"
+                  class="form-label fw-semibold d-block mb-2"
+                  >City <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-city"
+                  class="form-control"
+                  name="city"
+                  type="text"
+                  [(ngModel)]="property.city"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-state"
+                  class="form-label fw-semibold d-block mb-2"
+                  >State <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-state"
+                  class="form-control"
+                  name="state"
+                  type="text"
+                  [(ngModel)]="property.state"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-zipCode"
+                  class="form-label fw-semibold d-block mb-2"
+                  >ZIP code <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-zipCode"
+                  class="form-control"
+                  name="zipCode"
+                  type="text"
+                  [(ngModel)]="property.zipCode"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-propertyType"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Property type</label
+                >
+                <input
+                  id="loan-propertyType"
+                  class="form-control"
+                  name="propertyType"
+                  type="text"
+                  [(ngModel)]="property.propertyType"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-occupancy"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Occupancy</label
+                >
+                <input
+                  id="loan-occupancy"
+                  class="form-control"
+                  name="occupancy"
+                  type="text"
+                  [(ngModel)]="property.occupancy"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-appraisedValue"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Appraised value ($)
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-appraisedValue"
+                  class="form-control"
+                  name="appraisedValue"
+                  type="number"
+                  [(ngModel)]="property.appraisedValue"
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-appraisalDate"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Appraisal date</label
+                >
+                <input
+                  id="loan-appraisalDate"
+                  class="form-control"
+                  name="appraisalDate"
+                  type="date"
+                  [(ngModel)]="property.appraisalDate"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-floodZone"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Flood zone</label
+                >
+                <input
+                  id="loan-floodZone"
+                  class="form-control"
+                  name="floodZone"
+                  type="text"
+                  [(ngModel)]="property.floodZone"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-legalDescription"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Legal description</label
+                >
+                <input
+                  id="loan-legalDescription"
+                  class="form-control"
+                  name="legalDescription"
+                  type="text"
+                  [(ngModel)]="property.legalDescription"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-recordingNumber"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Mortgage recording number</label
+                >
+                <input
+                  id="loan-recordingNumber"
+                  class="form-control"
+                  name="recordingNumber"
+                  type="text"
+                  [(ngModel)]="property.recordingNumber"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-recordingDate"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Recording date</label
+                >
+                <input
+                  id="loan-recordingDate"
+                  class="form-control"
+                  name="recordingDate"
+                  type="date"
+                  [(ngModel)]="property.recordingDate"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-recordingJurisdiction"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Recording jurisdiction</label
+                >
+                <input
+                  id="loan-recordingJurisdiction"
+                  class="form-control"
+                  name="recordingJurisdiction"
+                  type="text"
+                  [(ngModel)]="property.recordingJurisdiction"
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-mortgageDocumentReference"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Mortgage document reference</label
+                >
+                <input
+                  id="loan-mortgageDocumentReference"
+                  class="form-control"
+                  name="mortgageDocumentReference"
+                  type="text"
+                  [(ngModel)]="property.mortgageDocumentReference"
+                />
+              </div>
+            </div>
+            <p class="fw-semibold mb-3">
+              Original LTV (%):
+              {{
+                property.appraisedValue > 0
+                  ? (
+                      (submission.originalBalance / property.appraisedValue) *
+                      100
+                    ).toFixed(2)
+                  : "—"
+              }}
+            </p>
+            <div class="form-check my-3 d-flex align-items-center gap-2">
+              <input
+                id="loan-includeInsurance"
+                class="form-check-input w-auto m-0"
+                type="checkbox"
+                name="includeInsurance"
+                [(ngModel)]="includeInsurance"
+              />
+              <label
+                class="form-check-label d-inline-block m-0"
+                for="loan-includeInsurance"
+                >Include insurance policy</label
+              >
+            </div>
+            @if (includeInsurance) {
+              <div class="row g-3 mb-3">
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-companyName"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Insurer <span class="text-danger d-inline">*</span></label
+                  >
+                  <input
+                    id="loan-companyName"
+                    class="form-control"
+                    name="companyName"
+                    type="text"
+                    [(ngModel)]="insurance.companyName"
+                    required
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-policyNumber"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Policy number
+                    <span class="text-danger d-inline">*</span></label
+                  >
+                  <input
+                    id="loan-policyNumber"
+                    class="form-control"
+                    name="policyNumber"
+                    type="text"
+                    [(ngModel)]="insurance.policyNumber"
+                    required
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-coverageAmount"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Coverage ($)
+                    <span class="text-danger d-inline">*</span></label
+                  >
+                  <input
+                    id="loan-coverageAmount"
+                    class="form-control"
+                    name="coverageAmount"
+                    type="number"
+                    [(ngModel)]="insurance.coverageAmount"
+                    min="0.01"
+                    step="0.01"
+                    required
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-expirationDate"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Expiry date
+                    <span class="text-danger d-inline">*</span></label
+                  >
+                  <input
+                    id="loan-expirationDate"
+                    class="form-control"
+                    name="expirationDate"
+                    type="date"
+                    [(ngModel)]="insurance.expirationDate"
+                    required
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-agentName"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Agent</label
+                  >
+                  <input
+                    id="loan-agentName"
+                    class="form-control"
+                    name="agentName"
+                    type="text"
+                    [(ngModel)]="insurance.agentName"
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-agentPhone"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Agent phone</label
+                  >
+                  <input
+                    id="loan-agentPhone"
+                    class="form-control"
+                    name="agentPhone"
+                    type="text"
+                    [(ngModel)]="insurance.agentPhone"
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-agentEmail"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Agent email</label
+                  >
+                  <input
+                    id="loan-agentEmail"
+                    class="form-control"
+                    name="agentEmail"
+                    type="email"
+                    [(ngModel)]="insurance.agentEmail"
+                  />
+                </div>
+              </div>
+            }
+            <hr class="my-4" />
+            <h5 class="mb-3">Funding and contractual allocations</h5>
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-lenderId"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Lender A name
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <select
+                  id="loan-lenderId"
+                  class="form-select"
+                  name="lenderId"
+                  [ngModel]="submission.lenderId"
+                  (ngModelChange)="selectFirstLender($event)"
+                  required
+                  [disabled]="!optionsReady() || action.busy()"
+                >
+                  <option [ngValue]="null" disabled>Select lender</option>
+                  @for (l of firstLenders; track l.id) {
+                    <option [ngValue]="l.id">
+                      {{ l.name }} (ID: {{ l.id }})
+                    </option>
+                  }
+                </select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-lenderRate"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Lender A rate (%)
+                  <span class="text-danger d-inline">*</span></label
+                >
+                <input
+                  id="loan-lenderRate"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  [max]="submission.noteRate"
+                  step="0.01"
+                  name="lenderRate"
+                  [(ngModel)]="submission.lenderRate"
+                  required
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-firstLenderAmount"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Lender A amount (automatic)</label
+                >
+                <input
+                  id="loan-firstLenderAmount"
+                  class="form-control bg-light"
+                  [value]="firstLenderAmount | currency: 'USD'"
+                  readonly
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-firstLenderShare"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Lender A funding share</label
+                >
+                <input
+                  id="loan-firstLenderShare"
+                  class="form-control bg-light"
+                  [value]="(firstLenderShare | number: '1.2-2') + '%'"
+                  readonly
+                />
+              </div>
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-secondLenderId"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Lender B name (optional)</label
+                >
+                <select
+                  id="loan-secondLenderId"
+                  class="form-select"
+                  name="secondLenderId"
+                  [ngModel]="submission.secondLenderId"
+                  (ngModelChange)="selectSecondLender($event)"
+                  [disabled]="!optionsReady() || action.busy()"
+                >
+                  <option [ngValue]="null">No second lender</option>
+                  @for (l of secondLenders; track l.id) {
+                    <option [ngValue]="l.id">
+                      {{ l.name }} (ID: {{ l.id }})
+                    </option>
+                  }
+                </select>
+              </div>
+              @if (submission.secondLenderId !== null) {
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-secondLenderAmount"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Lender B amount ($)
+                    <span class="text-danger d-inline">*</span></label
+                  >
+                  <input
+                    id="loan-secondLenderAmount"
+                    class="form-control"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    name="secondLenderAmount"
+                    [(ngModel)]="submission.secondLenderAmount"
+                    required
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-secondLenderRate"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Lender B rate (%)
+                    <span class="text-danger d-inline">*</span></label
+                  >
+                  <input
+                    id="loan-secondLenderRate"
+                    class="form-control"
+                    type="number"
+                    min="0"
+                    [max]="submission.noteRate"
+                    step="0.01"
+                    name="secondLenderRate"
+                    [(ngModel)]="submission.secondLenderRate"
+                    required
+                  />
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="loan-secondLenderShare"
+                    class="form-label fw-semibold d-block mb-2"
+                    >Lender B funding share</label
+                  >
+                  <input
+                    id="loan-secondLenderShare"
+                    class="form-control bg-light"
+                    [value]="(secondLenderShare | number: '1.2-2') + '%'"
+                    readonly
+                  />
+                </div>
+              }
+              <div class="col-12 col-md-4">
+                <label
+                  for="loan-skimPercent"
+                  class="form-label fw-semibold d-block mb-2"
+                  >Broker share of interest spread (%)</label
+                >
+                <input
+                  id="loan-skimPercent"
+                  class="form-control"
+                  type="number"
+                  min="0"
+                  max="100"
+                  name="skimPercent"
+                  [(ngModel)]="submission.skimPercent"
+                />
+              </div>
+              <div class="col-12">
+                <div class="alert alert-info mb-0">
+                  Late fees: 100% retained by the servicer. No lender or broker
+                  late fee share.
+                </div>
+              </div>
+            </div>
+            @if (optionsReady() && selectionError) {
+              <p class="error" role="status">{{ selectionError }}</p>
+            }
+            <div class="border-top pt-3 mt-4 d-flex justify-content-end">
+              <button
+                class="btn btn-secondary px-4"
+                type="submit"
+                [disabled]="
+                  action.busy() ||
+                  optionsLoading() ||
+                  !optionsReady() ||
+                  submissionForm.invalid ||
+                  !!selectionError
+                "
+              >
+                Submit for Admin review
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

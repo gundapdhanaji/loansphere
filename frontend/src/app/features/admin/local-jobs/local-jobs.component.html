@@ -1,0 +1,46 @@
+<div class="heading"><div><small>LOCAL DEVELOPMENT ONLY</small><h1>Daily servicing simulator</h1></div>
+  <button class="secondary" (click)="refresh()" [disabled]="action.busy()">Refresh</button></div>
+<p>Advance one calendar day at a time. Each transition runs the nightly jobs for the new date. No automatic EMI debit or real bank transfer takes place.</p>
+@if (day(); as data) {
+  <section class="panel simulator-clock">
+    <div class="date-container">
+      <div class="date-card">
+        <small>ACTUAL SYSTEM DATE</small>
+        <h2 class="system-date">{{ systemDate() }}</h2>
+        <p>Computer date (local time)</p>
+      </div>
+      <div class="date-card">
+        <small>SIMULATED BUSINESS DATE</small>
+        <h2 class="business-date">{{ data.clock.today }}</h2>
+        <p>{{ data.clock.offsetDays }} day(s) advanced</p>
+      </div>
+    </div>
+    <div class="actions"><button (click)="run(true)" [disabled]="action.busy() || data.clock.retryRequired">Next day + run nightly jobs →</button>
+      <button class="secondary" (click)="run(false)" [disabled]="action.busy()">{{ data.clock.retryRequired ? 'Retry current date' : 'Run jobs today' }}</button></div>
+    @if (data.clock.retryRequired) { <p class="error" role="alert">A job failed. Date is already advanced. Retry the current date before moving forward. Prior committed steps are not rolled back.</p> }
+  </section>
+  <app-servicing-calendar [data]="data" [systemDate]="systemDate()" />
+  <section class="panel"><h2>Nightly processing order</h2><div class="job-steps"><span>1 · ACH returns / NSF</span><span>2 · Late fees</span><span>3 · Defaults</span><span>4 · Lender &amp; broker payouts</span></div>
+    <p class="muted">Late fees are assessed only after the final grace day, once per unpaid due date. The due date advances when a full installment is paid, not merely when time passes.</p></section>
+  @if (data.clock.history[0]; as result) {
+    <section class="panel"><h2>Latest completed run — {{ result.today }}</h2><div class="cards job-counts">
+      <div><small>ACH RETURNS</small><h2>{{ result.paymentsReturned }}</h2></div>
+      <div><small>LATE FEES ADDED</small><h2>{{ result.lateFeesAdded }}</h2></div>
+      <div><small>NEW DEFAULTS</small><h2>{{ result.loansDefaulted }}</h2></div>
+      <div><small>LENDERS PAID</small><h2>{{ result.lendersPaid }}</h2></div>
+      <div><small>BROKERS PAID</small><h2>{{ result.brokersPaid }}</h2></div>
+    </div></section>
+  }
+  <section class="panel"><h2>Loan due dates and charges</h2><p class="muted">Amount due includes P&amp;I, escrow and charges, including a late fee eligible but not yet posted. Assessed balances are persisted charges only.</p>
+    <div class="scroll"><table><thead><tr><th>Loan</th><th>Loan status</th><th>Installment state</th><th>Next due date</th><th>Grace ends</th><th>Days past due</th><th>Days until grace ends</th><th>Last payment</th><th>Principal balance</th><th>Monthly P&amp;I</th><th>Amount due</th><th>Open late fees</th><th>Open charges</th><th>Unposted late fee</th></tr></thead><tbody>
+    @for (loan of data.loans; track loan.loanId) {
+      <tr><td>{{ loan.loanNumber }}</td><td>{{ loan.loanStatus }}</td><td><span class="state" [class.expired]="loan.paymentState === 'GRACE_EXPIRED'" [class.due]="loan.paymentState === 'IN_GRACE' || loan.paymentState === 'DUE_TODAY'">{{ loan.paymentState }}</span></td><td>{{ loan.nextDueDate || '—' }}</td><td>{{ loan.graceEnds || '—' }}</td><td>{{ loan.daysPastDue }}</td><td>{{ loan.graceDaysRemaining }}</td><td>{{ loan.lastPaymentDate || '—' }}</td><td>{{ loan.principalBalance | currency:'USD' }}</td><td>{{ loan.monthlyPi | currency:'USD' }}</td><td>{{ loan.totalDue | currency:'USD' }}</td><td>{{ loan.assessedLateFeesOutstanding | currency:'USD' }}</td><td>{{ loan.allAssessedChargesOutstanding | currency:'USD' }}</td><td>{{ loan.pendingLateFee | currency:'USD' }}</td></tr>
+    } @empty { <tr><td colspan="14">No loans found.</td></tr> }
+    </tbody></table></div></section>
+  <section class="panel"><h2>Nightly job history</h2><p class="muted">Up to 90 completed runs in this backend session. Multiple runs on the same date are shown separately.</p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>ACH returns</th><th>Late fees</th><th>Defaults</th><th>Lenders paid</th><th>Brokers paid</th></tr></thead><tbody>
+      @for (result of data.clock.history; track $index) { <tr><td>{{ result.today }}</td><td>{{ result.paymentsReturned }}</td><td>{{ result.lateFeesAdded }}</td><td>{{ result.loansDefaulted }}</td><td>{{ result.lendersPaid }}</td><td>{{ result.brokersPaid }}</td></tr> }
+      @empty { <tr><td colspan="6">No nightly runs yet.</td></tr> }
+    </tbody></table></div></section>
+} @else { <section class="panel"><p>Actual system date: {{ systemDate() }}</p><p>No servicing date loaded. Start the backend with the local profile and select Refresh.</p></section> }
+<p class="muted">Use a disposable database. The simulated clock and history are in memory. Restarting the backend does not undo financial records. A clean database is required to restart the scenario safely.</p>

@@ -1,0 +1,14 @@
+<div class="cards">
+  <div class="panel">
+    <small>Accessible loan principal</small>
+    <h2>{{ store.balance() | currency: "USD" }}</h2>
+  </div>
+  <div class="panel">
+    <small>Accessible loans</small>
+    <h2>{{ store.loans().length }}</h2>
+  </div>
+  <div class="panel">
+    <small>Past due loans</small>
+    <h2>{{ store.overdue() }}</h2>
+  </div>
+</div>

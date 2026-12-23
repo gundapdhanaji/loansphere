@@ -1,0 +1,8 @@
+.form-label {
+  display: block;
+}
+
+.form-label span {
+  display: inline !important;
+  margin-left: 4px;
+}

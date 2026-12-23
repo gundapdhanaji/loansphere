@@ -1,0 +1,97 @@
+<section class="panel servicing-calendar">
+  <div class="calendar-heading">
+    <div>
+      <small>LOAN SERVICING DATES</small>
+      <h2>EMI &amp; grace period calendar</h2>
+    </div>
+    <label class="loan-picker">Select loan
+      <select [value]="loan()?.loanId ?? ''" (change)="selectLoan($event)">
+        @for (item of data().loans; track item.loanId) {
+          <option [value]="item.loanId">{{ item.loanNumber }} — {{ item.loanStatus }}</option>
+        } @empty {
+          <option value="">No loans available</option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (loan(); as selected) {
+    <div class="loan-summary">
+      <div><small>NEXT DUE DATE</small><strong>{{ selected.nextDueDate || '—' }}</strong></div>
+      <div><small>LAST GRACE DAY</small><strong>{{ selected.graceEnds || '—' }}</strong></div>
+      <div><small>FIRST DAY AFTER GRACE</small><strong>{{ firstAfterGrace() || '—' }}</strong></div>
+      <div><small>OPEN LATE FEES</small><strong>{{ selected.assessedLateFeesOutstanding | currency:'USD' }}</strong></div>
+      <div><small>AMOUNT DUE NOW</small><strong>{{ selected.totalDue | currency:'USD' }}</strong></div>
+    </div>
+    <p class="calendar-note">Current installment: <strong>{{ selected.paymentState }}</strong> · {{ selected.daysPastDue }} days past due · {{ selected.graceDaysRemaining }} grace days remaining (as of {{ data().clock.today }}).</p>
+  }
+  <div class="calendar-toolbar">
+    <div class="month-nav">
+      <button type="button" class="secondary" aria-label="Previous month" (click)="navigate(-1)">←</button>
+      <h3 aria-live="polite">{{ title() }}</h3>
+      <button type="button" class="secondary" aria-label="Next month" (click)="navigate(1)">→</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" (click)="goToday()">Go to business date</button>
+      <button type="button" class="secondary" (click)="goSystemDate()">Go to system date</button>
+      <button type="button" class="secondary" (click)="goDue()" [disabled]="!loan()?.nextDueDate || loan()?.paymentState === 'PAID_OFF'">Go to due date</button>
+    </div>
+  </div>
+  <div class="calendar-legend" aria-label="Calendar legend">
+    <span><i class="legend-system"></i> Actual system date</span>
+    <span><i class="legend-today"></i> Simulated business date</span>
+    <span><i class="legend-due"></i> EMI due</span>
+    <span><i class="legend-grace"></i> Grace period</span>
+    <span><i class="legend-expired"></i> After grace (unpaid)</span>
+    <span><i class="legend-paid"></i> Last payment</span>
+  </div>
+  <div class="calendar-scroll">
+    <div class="calendar-grid" aria-label="Monthly servicing calendar">
+      @for (weekday of weekdays; track weekday) {
+        <div class="weekday">{{ weekday }}</div>
+      }
+      @for (cell of cells(); track cell.date) {
+        <button type="button" class="calendar-day"
+          [class.outside-month]="!cell.inMonth"
+          [class.business-today]="cell.today"
+          [class.system-today]="cell.systemToday"
+          [class.due-day]="cell.due"
+          [class.grace-day]="cell.grace"
+          [class.expired-day]="cell.expired || cell.firstAfterGrace"
+          [class.selected-day]="selectedCell()?.date === cell.date"
+          [attr.aria-pressed]="selectedCell()?.date === cell.date"
+          [attr.aria-current]="cell.systemToday ? 'date' : null"
+          [attr.aria-label]="cell.date + (cell.due ? ', EMI due' : '') + (cell.graceEnd ? ', last grace day' : cell.grace ? ', grace period' : '') + (cell.firstAfterGrace ? ', first day after grace' : cell.expired ? ', after grace' : '') + (cell.lastPayment ? ', last payment recorded' : '') + (cell.today ? ', simulated business date' : '') + (cell.systemToday ? ', actual system date' : '')"
+          (click)="selectedDate.set(cell.date)">
+          <span class="day-number">{{ cell.day }}</span>
+          @if (cell.systemToday) { <span class="event system-event">System date</span> }
+          @if (cell.today) { <span class="event today-event">Business date</span> }
+          @if (cell.due) { <span class="event due-event">EMI due</span> }
+          @if (cell.graceEnd) { <span class="event grace-event">Grace ends</span> }
+          @else if (cell.grace) { <span class="event grace-event">Grace</span> }
+          @if (cell.firstAfterGrace) { <span class="event expired-event">Fee eligible*</span> }
+          @else if (cell.expired) { <span class="event expired-event">Overdue</span> }
+          @if (cell.lastPayment) { <span class="event paid-event">Last payment</span> }
+          @if (cell.runs) { <span class="event run-event">{{ cell.runs }} job run(s)</span> }
+        </button>
+      }
+    </div>
+  </div>
+  @if (selectedCell(); as cell) {
+    <div class="date-details" aria-live="polite">
+      <h3>{{ cell.date }}</h3>
+      @if (cell.systemToday) { <p>Actual computer date (local time).</p> }
+      @if (cell.today) { <p>Simulated business date used for servicing calculations.</p> }
+      @if (cell.due) { <p>Scheduled EMI due date for the selected loan.</p> }
+      @if (cell.graceEnd) { <p>Last grace day. No new late fee for this installment on this date.</p> }
+      @else if (cell.grace) { <p>Within the grace period for the selected installment.</p> }
+      @if (cell.firstAfterGrace) { <p>First day after grace. A late fee may be assessed if the installment remains unpaid and the loan is eligible.</p> }
+      @else if (cell.expired) { <p>After the grace period of the currently tracked unpaid installment.</p> }
+      @if (cell.lastPayment) { <p>Latest recorded payment date (not proof of a fully paid installment or bank settlement).</p> }
+      @if (!cell.due && !cell.graceEnd && !cell.grace && !cell.firstAfterGrace && !cell.expired && !cell.lastPayment) { <p>No selected-loan milestone available for this date.</p> }
+      @for (run of selectedRuns(); track $index) {
+        <p class="run-details">Portfolio run {{ $index + 1 }}: {{ run.lateFeesAdded }} late fee(s) added · {{ run.paymentsReturned }} ACH return(s) · {{ run.loansDefaulted }} default(s) · {{ run.lendersPaid }} lender(s) paid · {{ run.brokersPaid }} broker(s) paid.</p>
+      } @empty { <p class="calendar-note">No completed nightly run retained for this date.</p> }
+    </div>
+  }
+  <p class="calendar-note">* Fee eligibility is conditional. The actual charge is assessed by the backend. This calendar shows the current unpaid due date, last recorded payment and retained portfolio job runs only; it is not a historical installment ledger. Selecting dates or browsing months does not advance the business clock.</p>
+</section>

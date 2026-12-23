@@ -1,0 +1,101 @@
+<div class="heading">
+  <h1>Loan details</h1>
+  <a
+    class="button secondary"
+    [routerLink]="['/' + session.session()?.role?.toLowerCase(), 'loans']"
+    >Back to loans</a
+  ><button
+    class="secondary"
+    [disabled]="loading() || action.busy()"
+    (click)="reload()"
+  >
+    Refresh details
+  </button>
+</div>
+@if (loading()) {
+  <p role="status">Loading loan details…</p>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (selected(); as loan) {
+  <section class="panel">
+    <h2>{{ loan.loanNumber }}</h2>
+    <a class="button secondary" [routerLink]="['/' + session.session()?.role?.toLowerCase(), 'reports']" [queryParams]="{loanId:loan.id}">Mortgage and financial reports</a>
+    <p>
+      Principal balance: {{ loan.principalBalance | currency: "USD" }} ·
+      {{ loan.status }} · {{ loan.daysPastDue }} days past due
+    </p>
+    <p>
+      Broker ID: {{ loan.brokerTerms.brokerId || "None" }} · Skim:
+      {{ loan.brokerTerms.skimPercent }}% · New late fees: 100% servicer.
+      @if (loan.brokerTerms.lateFeePercent || loan.brokerTerms.lenderLateFeePercent) {
+        <span>Legacy fee terms (historical records): {{ loan.brokerTerms.lateFeePercent }}% broker / {{ loan.brokerTerms.lenderLateFeePercent }}% lender.</span>
+      }
+    </p>
+    @if (due(); as d) {
+      <div class="cards">
+        <div>
+          <small>Minimum due</small>
+          <h2>{{ d.totalDue | currency: "USD" }}</h2>
+        </div>
+        <div>
+          <small>Charges incl. eligible late fees</small>
+          <h2>{{ d.unpaidCharges | currency: "USD" }}</h2>
+        </div>
+        <div>
+          <small>Payoff quote</small>
+          <h2>{{ d.payoffAmount | currency: "USD" }}</h2>
+        </div>
+      </div>
+      <p>
+        Principal {{ d.principal | currency: "USD" }} · Interest
+        {{ d.interest | currency: "USD" }} · Reserve
+        {{ d.reserve | currency: "USD" }} · Impound
+        {{ d.impound | currency: "USD" }}
+      </p>
+      @if (
+        session.session()?.role === "BORROWER" && loan.status !== "PAID_OFF"
+      ) {
+        <app-borrower-payment
+          [loanId]="loan.id"
+          [minimumDue]="d.totalDue"
+          (posted)="paymentPosted()"
+        />
+      }
+    }
+  </section>
+  <section class="panel scroll">
+    <h2>Payment history</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Amount</th>
+          <th>Principal + extra</th>
+          <th>Interest</th>
+          <th>Charges</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of history(); track p.id) {
+          <tr>
+            <td>{{ p.paymentDate }}</td>
+            <td>{{ p.amount | currency: "USD" }}</td>
+            <td>
+              {{ p.principalPaid + p.extraPrincipalPaid | currency: "USD" }}
+            </td>
+            <td>{{ p.interestPaid | currency: "USD" }}</td>
+            <td>{{ p.chargesPaid | currency: "USD" }}</td>
+            <td>{{ p.status }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No payments.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

@@ -1,0 +1,139 @@
+<div class="dashboard-header">
+
+  <div>
+    <h1>Admin Dashboard</h1>
+
+    <p>
+      Manage users, loans, submissions and servicing operations.
+    </p>
+  </div>
+
+  <span class="workspace-badge">
+    Administrator
+  </span>
+
+</div>
+
+<!-- Existing Portfolio Summary -->
+
+<app-portfolio-summary />
+
+<!-- Financial Overview -->
+
+<section class="dashboard-section">
+
+  <h2>Portfolio overview</h2>
+
+  <div class="metric-grid">
+
+    <article class="metric-card">
+
+      <span class="metric-icon">☷</span>
+
+      <small>Pending submissions</small>
+
+      <h2>
+        @if (!store.error() && !store.busy()) {
+          {{ store.pendingSubmissions() }}
+        } @else {
+          —
+        }
+      </h2>
+
+      <a routerLink="../submissions">
+        Review submissions →
+      </a>
+
+    </article>
+
+    <article class="metric-card">
+
+      <span class="metric-icon">$</span>
+
+      <small>Paid broker distributions (net)</small>
+
+      <h2>
+        @if (!store.error() && !store.busy()) {
+          {{ store.brokerPaid() | currency: "USD" }}
+        } @else {
+          —
+        }
+      </h2>
+
+      <a routerLink="../broker-payouts">
+        View broker payouts →
+      </a>
+
+    </article>
+
+    <article class="metric-card">
+
+      <span class="metric-icon">$</span>
+
+      <small>Paid lender distributions (net)</small>
+
+      <h2>
+        @if (!store.error() && !store.busy()) {
+          {{ store.lenderPaid() | currency: "USD" }}
+        } @else {
+          —
+        }
+      </h2>
+
+      <a routerLink="../lender-payouts">
+        View lender payouts →
+      </a>
+
+    </article>
+
+  </div>
+
+</section>
+
+<!-- Quick Actions -->
+
+<section class="dashboard-section">
+
+  <h2>Quick actions</h2>
+
+  <div class="quick-action-grid">
+
+    <a class="action-card" routerLink="../create-csr">
+      <span class="action-icon">+</span>
+      <strong>Create CSR</strong>
+      <small>Register customer service staff</small>
+    </a>
+
+    <a class="action-card" routerLink="../create-borrower">
+      <span class="action-icon">+</span>
+      <strong>Create Borrower</strong>
+      <small>Register a new borrower</small>
+    </a>
+
+    <a class="action-card" routerLink="../create-lender">
+      <span class="action-icon">+</span>
+      <strong>Create Lender</strong>
+      <small>Register a new lender</small>
+    </a>
+
+    <a class="action-card" routerLink="../create-broker">
+      <span class="action-icon">+</span>
+      <strong>Create Broker</strong>
+      <small>Register a loan broker</small>
+    </a>
+
+    <a class="action-card" routerLink="../submissions">
+      <span class="action-icon">☷</span>
+      <strong>Review Submissions</strong>
+      <small>Review loan applications</small>
+    </a>
+
+    <a class="action-card" routerLink="../local-jobs">
+      <span class="action-icon">⚙</span>
+      <strong>Local Jobs</strong>
+      <small>Manage local scheduled operations</small>
+    </a>
+
+  </div>
+
+</section>

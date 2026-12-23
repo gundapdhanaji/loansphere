@@ -1,0 +1,4 @@
+<h1>Loans</h1>
+<section class="panel"><label>Search loans<input [(ngModel)]="filter" placeholder="Loan number, status or borrower ID"></label>
+<div class="scroll"><table><thead><tr><th>Loan</th><th>Borrower</th><th>Principal balance</th><th>Next due</th><th>Status</th><th></th></tr></thead>
+<tbody>@for (l of filteredLoans; track l.id) {<tr><td>{{l.loanNumber}}</td><td>{{l.borrowerId}}</td><td>{{l.principalBalance|currency:'USD'}}</td><td>{{l.nextDueDate||'—'}}</td><td>{{l.status}}</td><td><a class="button" [routerLink]="[l.id]">Details</a></td></tr>} @empty {<tr><td colspan="6">No accessible loans.</td></tr>}</tbody></table></div></section>

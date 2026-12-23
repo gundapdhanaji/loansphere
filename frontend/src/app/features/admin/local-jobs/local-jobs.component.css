@@ -1,0 +1,22 @@
+.simulator-clock { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.business-date { font-size: 32px; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.simulator-clock p { margin: 6px 0; }
+.job-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.job-steps span { padding: 10px 12px; background: #edf3f8; border-radius: 6px; font-size: 14px; font-weight: 600; }
+.job-counts > div { padding: 12px; border: 1px solid #d7e0e8; border-radius: 6px; }
+.job-counts h2 { margin-bottom: 0; font-variant-numeric: tabular-nums; }
+.state { display: inline-block; border-radius: 4px; padding: 4px 7px; background: #e5edf3; font-size: 12px; font-weight: 600; }
+.state.expired { background: #fce8e6; color: #922521; }
+.state.due { background: #fff1d5; color: #795000; }
+.muted { color: #52697d; font-size: 14px; line-height: 1.5; }
+
+/* Keep the computer date and business date visually distinct. */
+.date-container { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 32px; }
+.date-card { min-width: 185px; }
+.system-date { color: #17664c; font-size: 32px; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.business-date { color: #205c88; }
+.date-card p { color: #52697d; }
+@media (max-width: 600px) {
+  .date-container { flex-direction: column; gap: 16px; }
+  .date-card { min-width: 0; }
+}

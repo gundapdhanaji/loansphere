@@ -1,0 +1,30 @@
+<h3>Make payment</h3>
+@if (store.banks().length === 0) {
+  <p>No bank accounts are available. <a routerLink="/borrower/bank-accounts">Add a bank account</a> before making a payment.</p>
+}
+<form class="fields" (ngSubmit)="pay()" #paymentForm="ngForm">
+  <label
+    >Bank account<select name="bank" [(ngModel)]="bankId" required>
+      <option [ngValue]="null">Select account</option>
+      @for (bank of store.banks(); track bank.id) {
+        <option [ngValue]="bank.id">
+          {{ bank.bankName }} · {{ bank.accountNumberMasked }}
+        </option>
+      }
+    </select></label
+  >
+  <label
+    >Payment amount ($)<input
+      name="amount"
+      type="number"
+      min="0.01"
+      step="0.01"
+      [(ngModel)]="amount"
+      required
+  /></label>
+  <button
+    [disabled]="action.busy() || paymentForm.invalid || !bankId || !amount"
+  >
+    Post fake ACH payment
+  </button>
+</form>

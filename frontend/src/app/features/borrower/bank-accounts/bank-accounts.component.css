@@ -1,0 +1,9 @@
+:host { display: block; }
+.bank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; }
+.bank-card { border: 1px solid #d7e0e8; border-radius: 10px; padding: 20px; background: #f8fafc; }
+.bank-card h3 { font-size: 1.15rem; overflow-wrap: anywhere; }
+.bank-card p { margin: 5px 0; overflow-wrap: anywhere; }
+.masked-number { font-size: 1.3rem; letter-spacing: .07em; font-weight: 600; }
+.remove-button { margin-top: 12px; }
+.danger-button { background: #a02727; color: white; }
+fieldset:disabled { opacity: .75; }

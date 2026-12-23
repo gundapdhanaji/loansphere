@@ -1,0 +1,237 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-11">
+      <section class="card shadow border-0 rounded-3">
+        <header class="card-header bg-secondary text-white p-3">
+          <h4 class="mb-1">Create Broker</h4>
+          <p class="mb-0 small">
+            Create a broker login and profile for the servicing portfolio.
+          </p>
+        </header>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <fieldset [disabled]="loading()">
+            <div class="card-body p-4">
+              <h5 class="mb-3">Profile and login information</h5>
+              <div class="row g-3">
+                <div class="col-12 col-md-4">
+                  <label for="broker-name" class="form-label fw-semibold"
+                    >Broker name <span class="text-danger">*</span></label
+                  >
+                  <input
+                    id="broker-name"
+                    type="text"
+                    class="form-control"
+                    formControlName="name"
+                    maxlength="150"
+                    autocomplete="off"
+                    [class.is-invalid]="invalid('name')"
+                  />
+                  @if (invalid("name")) {
+                    <div class="invalid-feedback">
+                      Enter a name (up to 150 characters).
+                    </div>
+                  }
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="broker-email" class="form-label fw-semibold"
+                    >Email address <span class="text-danger">*</span></label
+                  >
+                  <input
+                    id="broker-email"
+                    type="email"
+                    class="form-control"
+                    formControlName="email"
+                    maxlength="150"
+                    autocomplete="off"
+                    [class.is-invalid]="invalid('email')"
+                  />
+                  @if (invalid("email")) {
+                    <div class="invalid-feedback">
+                      Enter a valid email address (up to 150 characters).
+                    </div>
+                  }
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="broker-password" class="form-label fw-semibold"
+                    >Password <span class="text-danger">*</span></label
+                  >
+                  <input
+                    id="broker-password"
+                    type="password"
+                    class="form-control"
+                    formControlName="password"
+                    maxlength="72"
+                    autocomplete="new-password"
+                    [class.is-invalid]="invalid('password')"
+                  />
+                  @if (invalid("password")) {
+                    <div class="invalid-feedback">
+                      Enter a non-blank password, at least 8 characters and at
+                      most 72 UTF-8 bytes.
+                    </div>
+                  } @else {
+                    <div class="form-text">
+                      Min. 8 characters; Max. 72 UTF-8 bytes.
+                    </div>
+                  }
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="broker-phone" class="form-label fw-semibold"
+                    >Phone number
+                    <span class="text-muted small">(optional)</span></label
+                  >
+                  <input
+                    id="broker-phone"
+                    type="tel"
+                    class="form-control"
+                    formControlName="phone"
+                    maxlength="30"
+                    autocomplete="off"
+                    [class.is-invalid]="invalid('phone')"
+                  />
+                  @if (invalid("phone")) {
+                    <div class="invalid-feedback">
+                      Enter at most 30 characters.
+                    </div>
+                  }
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="broker-role" class="form-label fw-semibold"
+                    >Role</label
+                  >
+                  <input
+                    id="broker-role"
+                    class="form-control bg-light"
+                    value="BROKER"
+                    readonly
+                  />
+                </div>
+              </div>
+              <hr class="my-4" />
+              <h5 class="mb-2">Payout bank details</h5>
+              <p class="text-muted small">
+                Used for broker commission disbursements. Local simulator only:
+                enter fictional banking information.
+              </p>
+              <div class="row g-3">
+                <div class="col-12 col-md-4">
+                  <label
+                    for="broker-routingNumber"
+                    class="form-label fw-semibold"
+                    >Routing number <span class="text-danger">*</span></label
+                  >
+                  <input
+                    id="broker-routingNumber"
+                    type="text"
+                    class="form-control"
+                    formControlName="routingNumber"
+                    inputmode="numeric"
+                    maxlength="9"
+                    autocomplete="off"
+                    [class.is-invalid]="invalid('routingNumber')"
+                  />
+                  @if (invalid("routingNumber")) {
+                    <div class="invalid-feedback">Enter exactly 9 digits.</div>
+                  } @else {
+                    <div class="form-text">
+                      9 digits, including leading zeros.
+                    </div>
+                  }
+                </div>
+                <div class="col-12 col-md-4">
+                  <label
+                    for="broker-accountNumber"
+                    class="form-label fw-semibold"
+                    >Account number <span class="text-danger">*</span></label
+                  >
+                  <input
+                    id="broker-accountNumber"
+                    type="password"
+                    class="form-control"
+                    formControlName="accountNumber"
+                    inputmode="numeric"
+                    maxlength="17"
+                    autocomplete="off"
+                    [class.is-invalid]="invalid('accountNumber')"
+                  />
+                  @if (invalid("accountNumber")) {
+                    <div class="invalid-feedback">Enter 4 to 17 digits.</div>
+                  } @else {
+                    <div class="form-text">4 to 17 digits.</div>
+                  }
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="broker-confirm" class="form-label fw-semibold"
+                    >Confirm account number
+                    <span class="text-danger">*</span></label
+                  >
+                  <input
+                    id="broker-confirm"
+                    class="form-control"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="17"
+                    autocomplete="off"
+                    formControlName="confirmAccountNumber"
+                    [class.is-invalid]="
+                      invalid('confirmAccountNumber') ||
+                      (form.controls.confirmAccountNumber.touched &&
+                        form.hasError('accountMismatch'))
+                    "
+                  />
+                  @if (invalid("confirmAccountNumber")) {
+                    <div class="invalid-feedback">
+                      Confirm the account number.
+                    </div>
+                  } @else if (
+                    form.controls.confirmAccountNumber.touched &&
+                    form.hasError("accountMismatch")
+                  ) {
+                    <div class="invalid-feedback">
+                      Account numbers do not match.
+                    </div>
+                  }
+                </div>
+              </div>
+              @if (success()) {
+                <div class="alert alert-success mt-3 mb-0" role="status">
+                  {{ success() }}
+                </div>
+              }
+              @if (error()) {
+                <div class="alert alert-danger mt-3 mb-0" role="alert">
+                  {{ error() }}
+                </div>
+              }
+            </div>
+            <footer
+              class="card-footer bg-light d-flex flex-wrap justify-content-end gap-2 p-3"
+            >
+              <button
+                type="button"
+                class="btn btn-outline-secondary px-4"
+                [disabled]="loading()"
+                (click)="reset()"
+              >
+                Reset
+              </button>
+              <button
+                type="submit"
+                class="btn btn-secondary px-4"
+                [disabled]="loading()"
+              >
+                @if (loading()) {
+                  <span
+                    class="spinner-border spinner-border-sm me-2"
+                    aria-hidden="true"
+                  ></span>
+                }
+                {{ loading() ? "Creating…" : "Create Broker" }}
+              </button>
+            </footer>
+          </fieldset>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
