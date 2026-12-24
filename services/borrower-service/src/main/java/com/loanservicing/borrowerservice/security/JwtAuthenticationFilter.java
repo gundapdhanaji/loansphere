@@ -37,16 +37,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authorizationHeader =
                 request.getHeader("Authorization");
-        System.out.println(
-                "Authorization header present: "
-                        + (authorizationHeader != null)
-        );
-
-        System.out.println(
-                "Bearer prefix valid: "
-                        + (authorizationHeader != null
-                        && authorizationHeader.startsWith("Bearer "))
-        );
 
         if (authorizationHeader != null
                 && authorizationHeader.startsWith("Bearer ")
@@ -76,14 +66,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
 
             } catch (JwtException | IllegalArgumentException ex) {
-
-                System.out.println(
-                        "JWT validation failed: "
-                                + ex.getClass().getSimpleName()
-                );
-
                 SecurityContextHolder.clearContext();
-
             }
         }
 
