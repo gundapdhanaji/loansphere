@@ -158,4 +158,34 @@ class BorrowerControllerTest {
                 .andExpect(jsonPath("$.tin")
                         .doesNotHaveJsonPath());
     }
+
+    // Test Case 4 - Malformed JSON request
+
+    @Test
+    void malformedJsonReturns400() throws Exception {
+
+        // Arrange - Missing closing curly bracket
+
+        String malformedJson = "{\"firstName\":\"Rahul\"";
+
+        // Act and Assert
+
+        mockMvc.perform(
+                        post(URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(malformedJson)
+                )
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.timestamp").exists())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error")
+                        .value("Bad Request"))
+                .andExpect(jsonPath("$.message")
+                        .value("Invalid request body"))
+                .andExpect(jsonPath("$.path").value(URL))
+                .andExpect(jsonPath("$.validationErrors").isMap())
+                .andExpect(jsonPath("$.validationErrors").isEmpty());
+
+        verifyNoInteractions(borrowerService);
+    }
 }
